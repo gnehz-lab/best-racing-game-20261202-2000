@@ -12,7 +12,7 @@ export const CARS = [
     length: 82, width: 40, wheelbase: 60, radius: 19, mass: 0.78,
     power: 590, vmax: 748, brake: 1300, latGrip: 1090, maxSteer: 0.64, steerFalloff: 430, hbGrip: 0.42, align: 2.6,
     stats: { speed: 3, grip: 5, accel: 4, weight: 1 },
-    liveries: [['#ff6a2b', '#ffe6c2'], ['#22d3ee', '#0b3a52'], ['#ffd23f', '#3d2a00']],
+    liveries: [['#ff6a2b', '#ffe6c2'], ['#e9eef8', '#1b2a4a'], ['#ffd23f', '#3d2a00']],
   },
   {
     id: 'bulldog', name: 'BULLDOG', tag: 'Rear-drive muscle',
@@ -47,7 +47,7 @@ export const THEMES = {
     night: true, weather: 'mist',
     ground: ['#06142b', '#0b2447', '#12376b'], groundGlow: '#2dd4ff',
     runoff: '#27324a', runoffSpeck: '#3b4866',
-    road: '#2c3040', roadLine: '#1b1e2a', roadEdge: '#e7ecff',
+    road: '#353b52', roadLine: '#1b1e2a', roadEdge: '#e7ecff',
     kerbA: '#ff7a1a', kerbB: '#fff4e0',
     wallA: '#ff3d81', wallB: '#e8f0ff', wallBase: '#0b0e1a',
     lamp: '#ffb347', tint: 'rgba(8,16,48,0.20)', vignette: 'rgba(0,4,20,0.65)',

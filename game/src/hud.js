@@ -2,7 +2,7 @@
 // position and lap top-left, standings below, circuit map top-right, lap times bottom-left, speedometer bottom-right.
 import { KMH_PER_UNIT } from './config.js';
 import { formatGap, formatTime } from './mathx.js';
-import { FONT, panel, text, textShadow, uiScale } from './ui.js';
+import { FONT, driverChip, panel, text, textFit, textShadow, uiScale } from './ui.js';
 
 const minimapCache = new Map();
 
@@ -45,6 +45,7 @@ export function drawMinimap(ctx, track, x, y, w, h, race, accent, lineScale = 1)
       ctx.beginPath(); ctx.arc(px, py, (me ? 6.5 : 4.5) * lineScale, 0, 6.3);
       ctx.fillStyle = c.body; ctx.fill();
       ctx.lineWidth = me ? 2.5 : 1.5; ctx.strokeStyle = me ? '#ffffff' : '#0b0e1a'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, (me ? 2.6 : 1.8) * lineScale, 0, 6.3); ctx.fillStyle = c.accent; ctx.fill();
     }
   }
   ctx.restore();
@@ -63,14 +64,13 @@ function drawPositionBlock(ctx, u, race, accent) {
 
 function drawStandings(ctx, u, race, accent) {
   const x = 22 * u, y = 134 * u, rowH = 26 * u, w = 214 * u;
-  panel(ctx, x, y, w, rowH * race.cars.length + 10 * u, { accent, alpha: 0.6, bar: false, skew: 8 });
+  panel(ctx, x, y, w, rowH * race.cars.length + 10 * u, { accent, alpha: 0.8, bar: false, skew: 8 });
   const leader = race.standings[0];
   race.standings.forEach((c, i) => {
     const ry = y + 6 * u + i * rowH, me = c === race.player;
     if (me) { ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(x + 12 * u, ry, w - 28 * u, rowH - 2 * u); }
     text(ctx, String(i + 1), x + 24 * u, ry + 18 * u, 15 * u, me ? accent : '#fff', 'center', 900);
-    ctx.fillStyle = c.body; ctx.fillRect(x + 38 * u, ry + 5 * u, 6 * u, 15 * u);
-    ctx.fillStyle = c.accent; ctx.fillRect(x + 44 * u, ry + 5 * u, 3 * u, 15 * u);
+    driverChip(ctx, x + 36 * u, ry + 4 * u, 12 * u, 16 * u, c);
     text(ctx, me ? 'YOU' : c.name, x + 56 * u, ry + 18 * u, 15 * u, me ? '#ffffff' : '#dfe5f7', 'left', me ? 900 : 700);
     let gapText = '';
     if (i === 0) gapText = 'LEADER';
@@ -148,7 +148,7 @@ function drawLapTimes(ctx, H, u, race, theme, time) {
   let line = '';
   if (ahead) { const g = race.gapBetween(p, ahead); if (g != null) line += `▲ ${ahead.name} -${g.toFixed(1)}`; }
   if (behind) { const g = race.gapBetween(behind, p); if (g != null) line += `${line ? '   ' : ''}▼ ${behind.name} +${g.toFixed(1)}`; }
-  text(ctx, line, x + 26 * u, y + 101 * u, 13 * u, theme.accent, 'left', 800);
+  textFit(ctx, line, x + 26 * u, y + 101 * u, 13 * u, w - 46 * u, theme.accent, 'left', 800);
 }
 
 function drawCountdown(ctx, W, H, u, race, theme) {
@@ -207,7 +207,15 @@ export function drawHud(ctx, W, H, race, theme, hudState, time) {
     ctx.globalAlpha = 1;
   }
   if (phase === 'countdown') {
-    text(ctx, 'W / ↑ gas     S / ↓ brake & reverse     A D / ← → steer     SPACE handbrake drift     P pause     R restart', W / 2, H - 20 * u, 14 * u, 'rgba(255,255,255,0.78)', 'center', 700);
+    // Between the lap-time panel (ends at 286u) and the speedometer (starts 256u from the right edge).
+    const left = 292 * u, right = W - 262 * u, avail = right - left;
+    const full = 'W/\u2191 gas   S/\u2193 brake   A D/\u2190 \u2192 steer   SPACE handbrake drift   P pause   R restart';
+    const compact = '\u2191\u2193\u2190\u2192 drive   SPACE drift   P pause';
+    ctx.font = `700 ${13.5 * u}px ${FONT}`;
+    const str = ctx.measureText(full).width + 36 * u <= avail ? full : compact;
+    const pw = Math.min(avail, ctx.measureText(str).width + 36 * u), pxc = left + avail / 2;
+    ctx.beginPath(); ctx.roundRect(pxc - pw / 2, H - 44 * u, pw, 30 * u, 15 * u); ctx.fillStyle = 'rgba(6,9,20,0.82)'; ctx.fill();
+    textFit(ctx, str, pxc, H - 24 * u, 13.5 * u, pw - 20 * u, '#ffffff', 'center', 700);
   } else if (race.player.stuck > 2.5 && phase === 'racing') {
     text(ctx, 'Stuck? Press T to get back on track', W / 2, H - 20 * u, 16 * u, '#ffd166', 'center', 800);
   }

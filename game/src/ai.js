@@ -51,5 +51,11 @@ export function driveCar(car, driver, track, cars, rubber, dt, opts = {}) {
   // Slid wide or facing the wrong way: stop and turn back.
   if (Math.abs(err) > 1.9 && car.speed < 140) { throttle = 0; brake = 1; steer = -Math.sign(err); }
   car.ctrl.steer = steer; car.ctrl.throttle = throttle; car.ctrl.brake = brake;
-  car.ctrl.hb = !!opts.showDrift && Math.abs(err) > 0.42 && speed > 330 && speed < vt + 60 && Math.abs(track.kappa[idx]) > 1 / 700;
+  // Screenshot autopilot only: tap the handbrake on fast bends in short pulses so the car visibly slides.
+  let hb = false;
+  if (opts.showDrift) {
+    driver.hbClock = (driver.hbClock || 0) + dt;
+    hb = Math.abs(track.kappa[idx]) > 1 / 1500 && speed > 380 && driver.hbClock % 1.1 < 0.32;
+  }
+  car.ctrl.hb = hb;
 }

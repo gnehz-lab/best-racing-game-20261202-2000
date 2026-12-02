@@ -96,11 +96,15 @@ export function drawNameTag(ctx, car, sx, sy, scale, isPlayer, accent) {
   ctx.save();
   ctx.font = `800 ${Math.max(10, 11 * Math.min(1.3, scale / 0.7))}px "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const w = ctx.measureText(label).width + 12, y = sy - car.spec.length * scale * 0.62 - 11;
+  const chip = 9, w = ctx.measureText(label).width + 14 + chip, y = sy - car.spec.length * scale * 0.62 - 11;
   ctx.fillStyle = isPlayer ? accent : 'rgba(8,10,20,0.62)';
   ctx.beginPath(); ctx.roundRect(sx - w / 2, y - 8, w, 16, 8); ctx.fill();
+  const cx0 = sx - w / 2 + 7;
+  ctx.fillStyle = car.body; ctx.fillRect(cx0, y - 5, chip * 0.62, 10);
+  ctx.fillStyle = car.accent; ctx.fillRect(cx0 + chip * 0.62, y - 5, chip * 0.38, 10);
   ctx.fillStyle = isPlayer ? '#10131f' : '#e8ecf8';
-  ctx.fillText(label, sx, y + 0.5);
+  ctx.textAlign = 'left';
+  ctx.fillText(label, cx0 + chip + 4, y + 0.5);
   ctx.restore();
 }
 

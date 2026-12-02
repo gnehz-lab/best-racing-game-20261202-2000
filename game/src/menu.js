@@ -5,14 +5,14 @@ import { TRACK_DEFS } from './track-data.js';
 import { drawMinimap } from './hud.js';
 import { drawCarPreview } from './render-cars.js';
 import { formatGap, formatTime, mixColor } from './mathx.js';
-import { FONT, button, inside, panel, roundedRect, text, textShadow, uiScale } from './ui.js';
+import { FONT, button, driverChip, inside, panel, roundedRect, text, textShadow, uiScale } from './ui.js';
 import { getBest } from './records.js';
 
-export const LAP_CHOICES = [2, 3, 5];
+export const LAP_CHOICES = [1, 2, 3, 5];
 
 export function createMenu() {
   return {
-    screen: 'title', row: 0, track: 0, car: 0, lapIdx: 1, pauseSel: 0, resultSel: 0, hits: [], hover: null, mouse: { x: 0, y: 0 },
+    screen: 'title', row: 0, track: 0, car: 0, lapIdx: 2, pauseSel: 0, resultSel: 0, hits: [], hover: null, mouse: { x: 0, y: 0 },
   };
 }
 
@@ -173,8 +173,8 @@ export function drawResults(ctx, W, H, menu, race, theme) {
   const me = race.player;
   const heading = me.place === 1 ? 'VICTORY!' : me.place <= 3 ? 'PODIUM FINISH' : 'RACE COMPLETE';
   textShadow(ctx, heading, W / 2, py + 62 * u, 50 * u, me.place === 1 ? '#ffd166' : '#ffffff', 'center', 900, true);
-  text(ctx, `${race.track.name}  •  ${race.laps} LAPS  •  YOU FINISHED P${me.place} OF ${race.cars.length}`, W / 2, py + 90 * u, 15 * u, accent, 'center', 800);
-  const cols = { pos: px + 56 * u, name: px + 100 * u, car: px + 300 * u, best: px + 540 * u, time: px + 690 * u, gap: px + pw - 40 * u };
+  text(ctx, `${race.track.name}  •  ${race.laps} ${race.laps === 1 ? 'LAP' : 'LAPS'}  •  YOU FINISHED P${me.place} OF ${race.cars.length}`, W / 2, py + 90 * u, 15 * u, accent, 'center', 800);
+  const cols = { pos: px + 56 * u, name: px + 100 * u, car: px + 300 * u, best: px + 540 * u, time: px + 676 * u, gap: px + pw - 58 * u };
   const hy = py + 126 * u;
   for (const [k, label, align] of [['pos', 'POS', 'center'], ['name', 'DRIVER', 'left'], ['car', 'CAR', 'left'], ['best', 'BEST LAP', 'right'], ['time', 'TIME', 'right'], ['gap', 'GAP', 'right']]) text(ctx, label, cols[k], hy, 12 * u, 'rgba(255,255,255,0.5)', align, 800);
   const rows = race.results(), rowH = 52 * u;
@@ -186,7 +186,7 @@ export function drawResults(ctx, W, H, menu, race, theme) {
     const cyy = y + (rowH - 6 * u) / 2;
     if (i < 3) { ctx.beginPath(); ctx.arc(cols.pos, cyy, 15 * u, 0, 6.3); ctx.fillStyle = MEDALS[i]; ctx.fill(); }
     text(ctx, String(r.place), cols.pos, cyy + 7 * u, 19 * u, i < 3 ? '#10131f' : '#fff', 'center', 900);
-    ctx.fillStyle = r.car.body; ctx.fillRect(cols.name - 6 * u, cyy - 14 * u, 7 * u, 28 * u); ctx.fillStyle = r.car.accent; ctx.fillRect(cols.name + 1 * u, cyy - 14 * u, 4 * u, 28 * u);
+    driverChip(ctx, cols.name - 8 * u, cyy - 14 * u, 14 * u, 28 * u, r.car);
     text(ctx, mine ? 'YOU' : r.name, cols.name + 16 * u, cyy + 7 * u, 20 * u, '#fff', 'left', mine ? 900 : 700);
     text(ctx, r.car.spec.name, cols.car, cyy + 6 * u, 15 * u, 'rgba(255,255,255,0.72)', 'left', 700);
     const fastest = race.fastest && race.fastest.car === r.car;

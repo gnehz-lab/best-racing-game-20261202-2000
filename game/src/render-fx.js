@@ -3,7 +3,7 @@
 export function drawSmoke(ctx, fx, P) {
   for (const p of fx.smoke) {
     const k = 1 - p.age / p.life;
-    const a = Math.pow(k, 1.4) * (p.tone === 'dust' ? 0.36 : 0.3);
+    const a = Math.pow(k, 1.1) * (p.tone === 'dust' ? 0.5 : 0.7);
     ctx.globalAlpha = a;
     ctx.drawImage(p.tone === 'dust' ? P.dust : P.smoke, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
   }
@@ -27,22 +27,32 @@ export function drawSparks(ctx, fx, P) {
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const wrap = (v, n) => ((v % n) + n) % n;
 
-/** Motion streaks, anchored to the world so they slide past the faster the car goes. */
+/**
+ * Motion streaks along the direction of travel, anchored to the world so they slide past, and weighted
+ * towards the screen edges (and fading out towards the middle) so they read in a still frame without
+ * covering the road around the car.
+ */
 export function drawSpeedStreaks(ctx, view, car, theme) {
   const { W, H, zoom, cam } = view;
   const frac = Math.min(1, car.speed / 700);
-  if (frac < 0.42) return;
-  const power = (frac - 0.42) / 0.58;
+  if (frac < 0.3) return;
+  const power = Math.min(1, (frac - 0.3) / 0.6);
   const vx = car.vx / (car.speed || 1), vy = car.vy / (car.speed || 1);
   ctx.save();
   ctx.lineCap = 'round';
-  const col = theme.night ? '190,225,255' : '255,255,255';
-  for (let k = 0; k < 46; k++) {
-    const layer = 0.9 + hash(k * 3.1) * 0.9;
+  const col = theme.night ? '200,230,255' : '255,255,255';
+  for (let k = 0; k < 110; k++) {
+    const layer = 0.9 + hash(k * 3.1) * 1.0;
     const sx = wrap(hash(k) * W - cam.x * zoom * layer, W), sy = wrap(hash(k + 91) * H - cam.y * zoom * layer, H);
-    const len = (30 + 150 * power) * layer * (0.5 + hash(k + 7));
-    ctx.strokeStyle = `rgba(${col},${(0.05 + 0.2 * power) * (0.5 + hash(k + 33) * 0.5)})`;
-    ctx.lineWidth = 1 + layer * 1.2;
+    // 0 in the middle of the screen, 1 at the edges (elliptical so the wide sides count more than the top).
+    const nx = (sx / W - 0.5) * 2, ny = (sy / H - 0.5) * 2;
+    const edge = Math.min(1, Math.max(0, (Math.hypot(nx * 0.95, ny * 1.05) - 0.5) / 0.5));
+    if (edge < 0.08) continue;
+    const len = (30 + 200 * power) * layer * (0.55 + hash(k + 7) * 0.9);
+    const a = (0.06 + 0.3 * power) * edge * (0.55 + hash(k + 33) * 0.45);
+    ctx.strokeStyle = `rgba(${col},${a * 0.45})`; ctx.lineWidth = 3 + layer * 2.2;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - vx * len, sy - vy * len); ctx.stroke();
+    ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = 1 + layer * 0.9;
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - vx * len, sy - vy * len); ctx.stroke();
   }
   ctx.restore();

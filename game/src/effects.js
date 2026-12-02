@@ -68,14 +68,14 @@ export function emitWheelEffects(car, fx, tick) {
   for (let k = 0; k < 2; k++) {
     const wx = car.x + c * spots[k][0] - s * spots[k][1], wy = car.y + s * spots[k][0] + c * spots[k][1];
     const prev = car.wheelPrev[k];
-    if (sliding && prev) fx.skid(prev[0], prev[1], wx, wy, 0.16 + 0.34 * car.slip, 8);
+    if (sliding && prev) fx.skid(prev[0], prev[1], wx, wy, 0.3 + 0.5 * car.slip, 9);
     car.wheelPrev[k] = sliding ? [wx, wy] : null;
-    if (tick % 3 === 0 && (sliding || (car.surface === 'off' && car.speed > 120))) {
+    if ((tick % 2 === 0 || car.slip > 0.6) && (sliding || (car.surface === 'off' && car.speed > 120))) {
       const dust = car.surface === 'off';
       const n = dust ? 0.5 : car.slip;
       if (fx.rng() < 0.45 + n * 0.5) {
         fx.addSmoke(wx + fx.rng.range(-4, 4), wy + fx.rng.range(-4, 4), car.vx * 0.12 + fx.rng.range(-26, 26), car.vy * 0.12 + fx.rng.range(-26, 26),
-          fx.rng.range(10, 17) * (dust ? 1.1 : 1), fx.rng.range(0.55, 1.15) * (0.7 + n * 0.6), dust ? 'dust' : 'smoke');
+          fx.rng.range(15, 25) * (dust ? 1.1 : 1), fx.rng.range(0.9, 1.7) * (0.7 + n * 0.6), dust ? 'dust' : 'smoke');
       }
     }
   }

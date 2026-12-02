@@ -60,6 +60,7 @@ export function createGame(canvas, params) {
     for (const e of race.events) {
       if (race.attract) continue;
       const mine = e.car && (e.car.isPlayer || (e.other && e.other.isPlayer));
+      if (e.type === 'wall' && e.car.isPlayer) race.wallHits = (race.wallHits ?? 0) + 1;
       if (e.type === 'light') audio.light(e.n);
       else if (e.type === 'go') audio.go();
       else if (e.type === 'wall' && e.car.isPlayer) { bumpCamera(game.cam, e.power * 0.9); audio.wall(e.power); }
@@ -180,6 +181,31 @@ export function createGame(canvas, params) {
   }
 
   game.render = render; game.stepOnce = stepOnce; game.startRace = startRace;
+
+  /** Read-only plain-data view of the game for tests (tools/playtest.mjs): nothing here can change the game. */
+  game.snapshot = () => {
+    const race = game.race;
+    if (!race) return { mode: game.mode };
+    const p = race.player, track = race.track;
+    const idx = Math.max(0, p.loc.idx), look = Math.max(1, Math.round((70 + Math.max(0, p.fwd) * 0.26) / track.ds));
+    const ti = (idx + look) % track.N, rl = track.racingLine;
+    const tx = rl.x[ti], ty = rl.y[ti];
+    const heading = Math.atan2(ty - p.y, tx - p.x);
+    let err = heading - p.a;
+    err = Math.atan2(Math.sin(err), Math.cos(err));
+    const profile = track.profileFor(p.spec);
+    const speedAhead = profile[(idx + Math.round((Math.max(0, p.fwd) * 0.12) / track.ds)) % track.N];
+    return {
+      mode: game.mode, phase: race.phase, t: race.t, laps: race.laps, track: track.def.id, cars: race.cars.length,
+      player: {
+        x: p.x, y: p.y, heading: p.a, speedKmh: p.speed * 0.36, lap: Math.min(race.laps, Math.max(1, p.lapIndex + 1)), lapIndex: p.lapIndex,
+        place: p.place, finished: p.finished, finishTime: p.finishTime, lapTimes: [...p.lapTimes], bestLap: p.bestLap, surface: p.surface, slip: p.slip,
+      },
+      hint: { steerError: err, targetKmh: speedAhead * 0.36 * 0.93 },
+      results: game.mode === 'results' ? race.results().map((r) => ({ place: r.place, name: r.name, finished: r.finished, time: r.time, best: r.best })) : null,
+      wallHits: race.wallHits ?? 0,
+    };
+  };
   resize();
   if (shotMode) runShot();
   else { startAttract(); requestAnimationFrame((t) => { game.last = t; frame(t); }); }

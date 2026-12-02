@@ -118,12 +118,12 @@ function roadTile(theme, rng) {
 }
 
 /** Soft white-to-clear blob tinted with a colour: used for glows, smoke puffs and dust. */
-export function softSprite(color, size = 96, core = 0.5) {
+export function softSprite(color, size = 96, core = 0.5, mid = 0.45) {
   const [r, g, b] = hexToRgb(color);
   return tile(size, (c, S) => {
     const gr = c.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
     gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
-    gr.addColorStop(core, `rgba(${r},${g},${b},0.45)`);
+    gr.addColorStop(core, `rgba(${r},${g},${b},${mid})`);
     gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
     c.fillStyle = gr; c.fillRect(0, 0, S, S);
   });
@@ -141,7 +141,7 @@ export function createPatterns(ctx, themeName, theme, seed) {
     runoff: make(runoffTile(theme, themeName, rng), 1.6),
     road: make(roadTile(theme, rng), 1.6),
     glow: softSprite(theme.lamp, 128, 0.3),
-    smoke: softSprite('#cfd4e2', 64, 0.3),
+    smoke: softSprite('#e6eaf4', 64, 0.42, 0.8),
     dust: softSprite(themeName === 'mesa' ? '#e8b878' : themeName === 'frost' ? '#f4faff' : '#9fb4d6', 64, 0.35),
     sparkGlow: softSprite('#ffb347', 32, 0.2),
     headlight: softSprite('#fff4cf', 128, 0.25),

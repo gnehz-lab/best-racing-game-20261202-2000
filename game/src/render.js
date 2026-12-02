@@ -48,7 +48,7 @@ export function renderWorld(ctx, { W, H, dpr, race, cam, theme, patterns, fx, sc
   drawVignette(ctx, W, H, theme, focus ? Math.min(1, focus.speed / 700) : 0);
   for (const car of race.cars) {
     const sx = (car.x - cx) * zoom + W / 2, sy = (car.y - cy) * zoom + H / 2;
-    if (sx > -60 && sx < W + 60 && sy > -60 && sy < H + 60) drawNameTag(ctx, car, sx, sy, zoom, car === race.player && !race.attract, theme.accent);
+    if (!race.attract && sx > -60 && sx < W + 60 && sy > -60 && sy < H + 60) drawNameTag(ctx, car, sx, sy, zoom, car === race.player && !race.attract, theme.accent);
   }
   return view;
 }

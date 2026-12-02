@@ -44,6 +44,8 @@ Or open `game/index.html` through any static file server. Use desktop Chrome wit
 | M | mute |
 | Enter | confirm in menus (mouse clicks also work) |
 
+Laps can be 1, 2, 3 or 5 (menu row "LAPS").
+
 Braking early matters: grip is shared between braking and turning, so trail-braking into a corner
 costs cornering grip. Sitting in a rival's slipstream gives extra speed on the straights.
 
@@ -52,7 +54,20 @@ costs cornering grip. Sitting in a rival's slipstream gives extra speed on the s
 `node tools/shoot.mjs` serves `game/`, launches headless Chrome and writes the JPEGs listed in
 `shots.json` into `screenshots/`. The `?shot=...&seed=1` URLs run the game with a fixed time step and
 a seeded RNG up to a given moment (`t=` seconds) and freeze the frame, so the images are repeatable.
-Shot names: `race`, `grid`, `title`, `finish`. Optional parameters: `track` (0-2), `car` (0-2), `t`.
+Shot names: `race`, `grid`, `title`, `finish`. Optional parameters: `track` (0-2), `car` (0-2), `t`. In shot
+mode the player car is driven by an autopilot that also taps the handbrake on fast bends, so the stills show
+real drifts with smoke and skid marks.
+
+## Real-input playtest
+
+`node tools/playtest.mjs [--laps 1|2|3|5] [--track 0-2] [--car 0-2] [--shot results.jpg]` opens the game
+normally (no `?shot`) in headless Chrome, picks circuit, car and laps on the title screen and starts the
+race with real key events (`Input.dispatchKeyEvent`: arrows, Enter, then W/S/A/D held and released by a
+simple bang-bang controller). The controller reads the read-only `window.__game.snapshot()` hook, which
+returns plain data (speed, lap, place, the next racing-line target). The tool reports speed, the lap
+counter, the finish and results screen, then tests Enter (race again), P (pause and resume), R (restart),
+Esc plus the pause menu (quit to menu), prints the frame rate the page achieved and every console
+error or warning, and exits non-zero if any check fails.
 
 ## Hand-in
 
@@ -70,6 +85,7 @@ main.ts                 hand-in program (copies game + screenshots, writes dossi
 serve.ts                tiny static server for local play
 shots.json              screenshot list with deterministic ?shot= URLs
 tools/shoot.mjs         headless-Chrome screenshot tool (DevTools protocol)
+tools/playtest.mjs      real-key-event playtest: title -> race -> laps -> results -> pause/restart/menu
 vendor/makefun-game.ts  the kit's dossier library (unchanged)
 game/index.html         page with one canvas
 game/src/

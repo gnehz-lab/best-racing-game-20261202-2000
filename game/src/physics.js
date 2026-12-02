@@ -50,9 +50,11 @@ export function stepCar(car, dt, track, locked) {
   const speedAbs = Math.abs(fwd);
   const delta = (car.steer * spec.maxSteer) / (1 + Math.pow(speedAbs / spec.steerFalloff, 1.6));
   let wTarget = (fwd * Math.tan(delta)) / spec.wheelbase;
-  if (hb && speedAbs > 120) wTarget *= 1.32;
-  car.w += (wTarget - car.w) * Math.min(1, 11 * dt);
+  if (hb && speedAbs > 120) wTarget *= 1.18;
   const beta = Math.atan2(lat, Math.max(Math.abs(fwd), 60)) * Math.sign(fwd || 1);
+  // Steering further into an already large slide is blunted, so a drift is held rather than a spin.
+  if (Math.sign(beta) === -Math.sign(wTarget)) wTarget *= 1 - 0.7 * clamp((Math.abs(beta) - 0.3) / 0.7, 0, 1);
+  car.w += (wTarget - car.w) * Math.min(1, 11 * dt);
   car.w += spec.align * 5 * beta * dt * clamp(speedAbs / 160, 0, 1) * (hb ? 0.35 : 1);
   car.w = clamp(car.w, -5.5, 5.5);
 

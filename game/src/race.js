@@ -121,7 +121,7 @@ export function createRace({ track, carIndex, laps, seed, fx, autopilot = false,
         let rubber = 1;
         if (!c.isPlayer || race.autopilot) {
           const delta = playerRef.prog - c.prog;
-          rubber = c.isPlayer || playerRef.finished ? 1 : 1 + clamp(delta / 5200, -0.045, 0.07);
+          rubber = c.isPlayer || playerRef.finished ? 1 : 1 + clamp(delta / 4200, -0.055, 0.09);
         }
         const pace = c.finished ? 0.45 : c.isPlayer && race.autopilot ? 1.025 : 1;
         driveCar(c, drivers.get(c), track, cars, rubber, dt, { pace, showDrift: race.autopilot && c.isPlayer });

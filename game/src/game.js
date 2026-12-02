@@ -65,7 +65,7 @@ export function createGame(canvas, params) {
       else if (e.type === 'wall' && e.car.isPlayer) { bumpCamera(game.cam, e.power * 0.9); audio.wall(e.power); }
       else if (e.type === 'bump' && mine) { bumpCamera(game.cam, e.power * 0.7); audio.bump(e.power); }
       else if (e.type === 'lap' && e.car.isPlayer) {
-        if (!e.car.finished) message(`LAP ${Math.min(race.laps, e.car.lapIndex + 1)}/${race.laps}`, formatTime(e.time) + (e.fastest ? '  •  FASTEST LAP' : e.best ? '  •  PERSONAL BEST' : ''), e.fastest ? '#d58bff' : '#ffffff');
+        if (!e.car.finished) message(`LAP ${Math.min(race.laps, e.car.lapIndex + 1)}/${race.laps}`, formatTime(e.time) + (e.fastest ? '  •  FASTEST LAP' : e.best && e.car.lapTimes.length > 1 ? '  •  PERSONAL BEST' : ''), e.fastest ? '#d58bff' : '#ffffff');
         if (!shotMode) submitBest(race.track.def.id, e.time);
         audio.lap(e.best);
       } else if (e.type === 'finish' && e.car.isPlayer) { message('FINISH!', `You took P${e.car.place}`, '#ffd166'); audio.finish(); }

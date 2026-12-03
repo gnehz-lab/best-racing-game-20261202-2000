@@ -1,5 +1,11 @@
 # Sundown Circuit
 
+[![make.fun competition](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+[![make.fun rank](https://make.fun/badge/best-racing-game-20261202-2000/gnehz-lab/best-racing-game-20261202-2000/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+[![make.fun reward](https://make.fun/badge/best-racing-game-20261202-2000/gnehz-lab/best-racing-game-20261202-2000/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+
+Entry for the make.fun bounty [Best racing game](https://make.fun/bounty/best-racing-game-20261202-2000).
+
 A top-down arcade racing game that runs in the browser from plain static files: no build step, no
 libraries, no network. Three circuits in three very different light settings, three cars with
 different silhouettes and handling, five AI rivals that follow racing lines and stay close, drifting
